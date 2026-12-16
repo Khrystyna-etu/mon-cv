@@ -215,7 +215,7 @@ app.innerHTML = `
     <footer class="pt-8 text-sm text-slate-500">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <p>${escapeHtml(person.name)} · ${escapeHtml(ui.footer)}</p>
-        <a class="font-medium text-navy underline decoration-gold underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" href="/mentions-legales.html">${escapeHtml(ui.legalLink)}</a>
+        <a class="font-medium text-navy underline decoration-gold underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" href="./mentions-legales.html">${escapeHtml(ui.legalLink)}</a>
       </div>
     </footer>
   </main>
