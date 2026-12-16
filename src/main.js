@@ -24,6 +24,16 @@ const escapeHtml = (value) =>
     return entities[character]
   })
 
+const safeHref = (value) => {
+  const href = String(value ?? '').trim()
+  return /^(https?:\/\/|mailto:|tel:)/i.test(href) ? href : ''
+}
+
+const photo = person.photo
+const photoSrc = photo?.dataUrl && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(photo.dataUrl)
+  ? photo.dataUrl
+  : ''
+
 const sectionLink = ({ id, label }) =>
   `<a class="shrink-0 rounded-full px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" href="#${escapeHtml(id)}">${escapeHtml(label)}</a>`
 
@@ -97,22 +107,22 @@ const projectItems = cv.projects.length
 
 const contactItems = cv.contact.length
   ? `<ul class="flex flex-wrap gap-3">${cv.contact
-      .map(
-        (item) => `
-          <li><a class="inline-flex rounded-lg border border-slate-300 px-4 py-2 font-medium text-slate-800 underline decoration-slate-400 underline-offset-4 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a></li>
-        `,
-      )
+      .map((item) => {
+        const href = safeHref(item.href)
+        return href
+          ? `<li><a class="inline-flex rounded-lg border border-slate-300 px-4 py-2 font-medium text-slate-800 underline decoration-slate-400 underline-offset-4 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" href="${escapeHtml(href)}">${escapeHtml(item.label)}</a></li>`
+          : `<li><span class="inline-flex rounded-lg border border-slate-300 px-4 py-2 font-medium text-slate-800">${escapeHtml(item.label)}</span></li>`
+      })
       .join('')}</ul>`
   : `<p class="text-slate-600">${escapeHtml(ui.emptyContact)}</p>`
 
 const personalLinks = person.links.length
-  ? person.links
-      .map(
-        (link) => `
-          <a class="font-medium text-indigo-800 underline decoration-indigo-300 underline-offset-4 hover:text-indigo-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" href="${escapeHtml(link.href)}" target="_blank" rel="noreferrer">${escapeHtml(link.label)}</a>
-        `,
-      )
-      .join('')
+  ? person.links.map((link) => {
+      const href = safeHref(link.href)
+      return href
+        ? `<a class="font-medium text-indigo-800 underline decoration-indigo-300 underline-offset-4 hover:text-indigo-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" href="${escapeHtml(href)}" target="_blank" rel="noreferrer">${escapeHtml(link.label)}</a>`
+        : `<span class="text-slate-700">${escapeHtml(link.label)}</span>`
+    }).join('')
   : ''
 
 app.innerHTML = `
@@ -128,9 +138,14 @@ app.innerHTML = `
 
   <main id="contenu" class="mx-auto max-w-5xl px-5 pb-20 pt-24 sm:px-8 sm:pt-28">
     <header class="border-b border-slate-200 pb-10 pt-5 sm:pb-14" data-aos="fade-up">
-      <p class="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-indigo-800">${escapeHtml(person.title)}</p>
-      <h1 class="max-w-3xl text-4xl font-bold tracking-tight text-slate-950 sm:text-6xl">${escapeHtml(person.name)}</h1>
-      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-700 sm:text-xl">${escapeHtml(person.summary)}</p>
+      <div class="flex flex-col-reverse gap-6 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <p class="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-indigo-800">${escapeHtml(person.title)}</p>
+          <h1 class="max-w-3xl text-4xl font-bold tracking-tight text-slate-950 sm:text-6xl">${escapeHtml(person.name)}</h1>
+          <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-700 sm:text-xl">${escapeHtml(person.summary)}</p>
+        </div>
+        ${photoSrc ? `<img class="mx-auto size-28 rounded-full object-cover ring-4 ring-white shadow-md sm:mx-0 sm:size-36" src="${photoSrc}" alt="${escapeHtml(photo.alt || person.name)}" />` : ''}
+      </div>
       <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
         <a class="inline-flex items-center gap-2 rounded-lg bg-indigo-800 px-5 py-3 font-semibold text-white transition hover:bg-indigo-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" href="#contact">
           ${escapeHtml(ui.contactLink)}
@@ -149,7 +164,10 @@ app.innerHTML = `
     ${section('contact', ui.contactHeading, contactItems)}
 
     <footer class="pt-8 text-sm text-slate-500">
-      <p>${escapeHtml(person.name)} · ${escapeHtml(ui.footer)}</p>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p>${escapeHtml(person.name)} · ${escapeHtml(ui.footer)}</p>
+        <a class="font-medium text-indigo-800 underline underline-offset-4 hover:text-indigo-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" href="/mentions-legales.html">${escapeHtml(ui.legalLink)}</a>
+      </div>
     </footer>
   </main>
 `
