@@ -1,6 +1,8 @@
 import './style.css'
-import AOS from 'aos'
-import 'aos/dist/aos.css'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const app = document.querySelector('#app')
 const dataElement = document.querySelector('#cv-data')
@@ -41,7 +43,7 @@ const sectionLink = ({ id, label }) =>
   `<a class="shrink-0 rounded-full px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-ivory hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" href="#${escapeHtml(id)}">${escapeHtml(label)}</a>`
 
 const section = (id, heading, content) => `
-  <section id="${escapeHtml(id)}" class="scroll-mt-28 border-b border-slate-200 py-10 sm:py-14" data-aos="fade-up">
+  <section id="${escapeHtml(id)}" class="cv-section scroll-mt-28 border-b border-slate-200 py-10 sm:py-14">
     <h2 class="mb-6 text-2xl font-semibold tracking-tight text-navy sm:text-3xl">${escapeHtml(heading)}</h2>
     ${content}
   </section>
@@ -140,14 +142,14 @@ app.innerHTML = `
   </nav>
 
   <main id="contenu" class="mx-auto max-w-5xl px-5 pb-20 pt-24 sm:px-8 sm:pt-28">
-    <header class="border-b border-slate-200 pb-10 pt-5 sm:pb-14" data-aos="fade-up">
+    <header class="border-b border-slate-200 pb-10 pt-5 sm:pb-14">
       <div class="${headerLayout}">
         <div class="min-w-0">
-          <p class="mb-3 border-l-2 border-gold pl-3 text-sm font-semibold uppercase tracking-[0.16em] text-navy">${escapeHtml(person.title)}</p>
-          <h1 class="max-w-3xl text-3xl font-bold leading-tight tracking-tight text-navy sm:text-6xl">${escapeHtml(person.name)}</h1>
-          <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate-700 sm:mt-5 sm:text-xl">${escapeHtml(person.summary)}</p>
+          <p class="cv-hero-reveal mb-3 border-l-2 border-gold pl-3 text-sm font-semibold uppercase tracking-[0.16em] text-navy">${escapeHtml(person.title)}</p>
+          <h1 class="cv-hero-reveal max-w-3xl text-3xl font-bold leading-tight tracking-tight text-navy sm:text-6xl">${escapeHtml(person.name)}</h1>
+          <p class="cv-hero-reveal mt-4 max-w-2xl text-base leading-relaxed text-slate-700 sm:mt-5 sm:text-xl">${escapeHtml(person.summary)}</p>
         </div>
-        ${photoSrc ? `<img class="cv-header-photo size-24 shrink-0 rounded-xl border border-gold object-cover shadow-sm md:size-60 print:size-60" src="${photoSrc}" alt="${escapeHtml(photo.alt || person.name)}" />` : ''}
+        ${photoSrc ? `<img class="cv-hero-reveal cv-header-photo size-24 shrink-0 rounded-xl border border-gold object-cover shadow-sm md:size-60 print:size-60" src="${photoSrc}" alt="${escapeHtml(photo.alt || person.name)}" />` : ''}
       </div>
       <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
         <a class="inline-flex items-center gap-2 rounded-lg bg-navy px-5 py-3 font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" href="#contact">
@@ -179,10 +181,28 @@ document.title = cv.pageTitle
 document.querySelector('meta[name="description"]').content = cv.pageDescription
 document.querySelector('#print-cv').addEventListener('click', () => window.print())
 
-AOS.init({
-  duration: 500,
-  easing: 'ease-out-quad',
-  once: true,
-  offset: 32,
-  disable: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+const animationMedia = gsap.matchMedia()
+
+animationMedia.add('screen and (prefers-reduced-motion: no-preference)', () => {
+  gsap.from('.cv-hero-reveal', {
+    autoAlpha: 0,
+    y: 12,
+    duration: 0.45,
+    stagger: 0.08,
+    ease: 'power2.out',
+  })
+
+  gsap.utils.toArray('.cv-section').forEach((sectionElement) => {
+    gsap.from(sectionElement, {
+      autoAlpha: 0,
+      y: 14,
+      duration: 0.45,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: sectionElement,
+        start: 'top 90%',
+        once: true,
+      },
+    })
+  })
 })
