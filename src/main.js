@@ -35,11 +35,11 @@ const photoSrc = photo?.dataUrl && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-
   : ''
 
 const sectionLink = ({ id, label }) =>
-  `<a class="shrink-0 rounded-full px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" href="#${escapeHtml(id)}">${escapeHtml(label)}</a>`
+  `<a class="shrink-0 rounded-full px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-ivory hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" href="#${escapeHtml(id)}">${escapeHtml(label)}</a>`
 
 const section = (id, heading, content) => `
   <section id="${escapeHtml(id)}" class="scroll-mt-28 border-b border-slate-200 py-10 sm:py-14" data-aos="fade-up">
-    <h2 class="mb-6 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">${escapeHtml(heading)}</h2>
+    <h2 class="mb-6 text-2xl font-semibold tracking-tight text-navy sm:text-3xl">${escapeHtml(heading)}</h2>
     ${content}
   </section>
 `
@@ -48,9 +48,9 @@ const experienceItems = cv.experiences
   .map(
     (item) => `
       <li class="relative border-l border-slate-300 pb-8 pl-6 last:pb-0">
-        <span class="absolute -left-1.5 top-1.5 size-3 rounded-full border-2 border-indigo-700 bg-white" aria-hidden="true"></span>
+        <span class="absolute -left-1.5 top-1.5 size-3 rounded-full border-2 border-gold bg-white" aria-hidden="true"></span>
         <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-          <h3 class="font-semibold text-slate-900">${escapeHtml(item.title)}</h3>
+          <h3 class="font-semibold text-navy">${escapeHtml(item.title)}</h3>
           ${item.period ? `<p class="text-sm font-medium text-slate-600">${escapeHtml(item.period)}</p>` : ''}
         </div>
         <p class="mt-1 text-slate-700">${escapeHtml(item.organization)}${item.location ? ` · ${escapeHtml(item.location)}` : ''}</p>
@@ -63,7 +63,7 @@ const educationItems = cv.education
   .map(
     (item) => `
       <li class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h3 class="font-semibold leading-relaxed text-slate-900">${escapeHtml(item.title)}</h3>
+        <h3 class="font-semibold leading-relaxed text-navy">${escapeHtml(item.title)}</h3>
         <p class="mt-2 text-slate-600">${escapeHtml(item.organization)}</p>
       </li>
     `,
@@ -74,7 +74,7 @@ const skillItems = cv.skills
   .map(
     (item) => `
       <li class="flex flex-col justify-between gap-1 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:gap-4">
-        <span class="font-medium text-slate-900">${escapeHtml(item.name)}</span>
+        <span class="font-medium text-navy">${escapeHtml(item.name)}</span>
         <span class="text-sm text-slate-600">${escapeHtml(ui.skillsLevel)} : ${escapeHtml(item.level || ui.unspecifiedLevel)}</span>
       </li>
     `,
@@ -85,7 +85,7 @@ const languageItems = cv.languages
   .map(
     (item) => `
       <li class="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4">
-        <span class="font-medium text-slate-900">${escapeHtml(item.name)}</span>
+        <span class="font-medium text-navy">${escapeHtml(item.name)}</span>
         <span class="text-slate-600">${escapeHtml(item.level)}</span>
       </li>
     `,
@@ -97,7 +97,7 @@ const projectItems = cv.projects.length
       .map(
         (project) => `
           <li class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h3 class="font-semibold text-slate-900">${escapeHtml(project.name)}</h3>
+            <h3 class="font-semibold text-navy">${escapeHtml(project.name)}</h3>
             ${project.description ? `<p class="mt-2 leading-relaxed text-slate-600">${escapeHtml(project.description)}</p>` : ''}
           </li>
         `,
@@ -110,7 +110,7 @@ const contactItems = cv.contact.length
       .map((item) => {
         const href = safeHref(item.href)
         return href
-          ? `<li><a class="inline-flex rounded-lg border border-slate-300 px-4 py-2 font-medium text-slate-800 underline decoration-slate-400 underline-offset-4 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" href="${escapeHtml(href)}">${escapeHtml(item.label)}</a></li>`
+          ? `<li><a class="inline-flex rounded-lg border border-slate-300 px-4 py-2 font-medium text-navy underline decoration-gold underline-offset-4 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" href="${escapeHtml(href)}">${escapeHtml(item.label)}</a></li>`
           : `<li><span class="inline-flex rounded-lg border border-slate-300 px-4 py-2 font-medium text-slate-800">${escapeHtml(item.label)}</span></li>`
       })
       .join('')}</ul>`
@@ -120,19 +120,19 @@ const personalLinks = person.links.length
   ? person.links.map((link) => {
       const href = safeHref(link.href)
       return href
-        ? `<a class="font-medium text-indigo-800 underline decoration-indigo-300 underline-offset-4 hover:text-indigo-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" href="${escapeHtml(href)}" target="_blank" rel="noreferrer">${escapeHtml(link.label)}</a>`
+        ? `<a class="font-medium text-navy underline decoration-gold underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" href="${escapeHtml(href)}" target="_blank" rel="noreferrer">${escapeHtml(link.label)}</a>`
         : `<span class="text-slate-700">${escapeHtml(link.label)}</span>`
     }).join('')
   : ''
 
 app.innerHTML = `
-  <a class="sr-only fixed left-4 top-4 z-50 rounded-lg bg-white px-4 py-3 font-semibold text-slate-950 shadow-lg focus:not-sr-only focus:outline-2 focus:outline-offset-2 focus:outline-indigo-700" href="#contenu">${escapeHtml(ui.skipLink)}</a>
+  <a class="sr-only fixed left-4 top-4 z-50 rounded-lg bg-white px-4 py-3 font-semibold text-navy shadow-lg focus:not-sr-only focus:outline-2 focus:outline-offset-2 focus:outline-gold" href="#contenu">${escapeHtml(ui.skipLink)}</a>
   <nav class="fixed inset-x-0 top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur print:hidden" aria-label="${escapeHtml(ui.navigation)}">
     <div class="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3 sm:px-6">
       <div class="flex min-w-0 flex-1 gap-1 overflow-x-auto">
         ${ui.sections.map(sectionLink).join('')}
       </div>
-      <button class="shrink-0 rounded-lg bg-indigo-800 px-3 py-2 text-sm font-semibold text-white transition hover:bg-indigo-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 sm:px-4" type="button" id="print-cv">${escapeHtml(ui.print)}</button>
+      <button class="shrink-0 rounded-lg bg-navy px-3 py-2 text-sm font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:px-4" type="button" id="print-cv">${escapeHtml(ui.print)}</button>
     </div>
   </nav>
 
@@ -140,14 +140,14 @@ app.innerHTML = `
     <header class="border-b border-slate-200 pb-10 pt-5 sm:pb-14" data-aos="fade-up">
       <div class="flex flex-col-reverse gap-6 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p class="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-indigo-800">${escapeHtml(person.title)}</p>
-          <h1 class="max-w-3xl text-4xl font-bold tracking-tight text-slate-950 sm:text-6xl">${escapeHtml(person.name)}</h1>
+          <p class="mb-3 border-l-2 border-gold pl-3 text-sm font-semibold uppercase tracking-[0.16em] text-navy">${escapeHtml(person.title)}</p>
+          <h1 class="max-w-3xl text-4xl font-bold tracking-tight text-navy sm:text-6xl">${escapeHtml(person.name)}</h1>
           <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-700 sm:text-xl">${escapeHtml(person.summary)}</p>
         </div>
         ${photoSrc ? `<img class="mx-auto size-28 rounded-full object-cover ring-4 ring-white shadow-md sm:mx-0 sm:size-36" src="${photoSrc}" alt="${escapeHtml(photo.alt || person.name)}" />` : ''}
       </div>
       <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <a class="inline-flex items-center gap-2 rounded-lg bg-indigo-800 px-5 py-3 font-semibold text-white transition hover:bg-indigo-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" href="#contact">
+        <a class="inline-flex items-center gap-2 rounded-lg bg-navy px-5 py-3 font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" href="#contact">
           ${escapeHtml(ui.contactLink)}
           <svg aria-hidden="true" class="size-4" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
@@ -166,7 +166,7 @@ app.innerHTML = `
     <footer class="pt-8 text-sm text-slate-500">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <p>${escapeHtml(person.name)} · ${escapeHtml(ui.footer)}</p>
-        <a class="font-medium text-indigo-800 underline underline-offset-4 hover:text-indigo-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" href="/mentions-legales.html">${escapeHtml(ui.legalLink)}</a>
+        <a class="font-medium text-navy underline decoration-gold underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" href="/mentions-legales.html">${escapeHtml(ui.legalLink)}</a>
       </div>
     </footer>
   </main>

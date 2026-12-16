@@ -3,14 +3,46 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f8fafc" />
+    <meta name="theme-color" content="#F8F7F4" />
     <title>Administration du CV</title>
     <style>
+      @font-face {
+        font-family: "Inter Variable";
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+        src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2");
+        unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+      }
+      @font-face {
+        font-family: "Inter Variable";
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+        src: url("/fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+        unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+      }
+      @font-face {
+        font-family: "Inter Variable";
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+        src: url("/fonts/inter-cyrillic-wght-normal.woff2") format("woff2");
+        unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+      }
+      @font-face {
+        font-family: "Inter Variable";
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+        src: url("/fonts/inter-cyrillic-ext-wght-normal.woff2") format("woff2");
+        unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;
+      }
       :root {
         color-scheme: light;
-        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        color: #1e293b;
-        background: #f8fafc;
+        font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+        color: #14263D;
+        background: #F8F7F4;
       }
 
       * { box-sizing: border-box; }
@@ -26,18 +58,18 @@
         border-radius: .6rem;
         padding: .55rem .85rem;
         background: white;
-        color: #1e293b;
+        color: #14263D;
         font-weight: 650;
         text-decoration: none;
         cursor: pointer;
       }
-      button:hover, .button:hover { background: #f1f5f9; }
+      button:hover, .button:hover { background: #F8F7F4; }
       button:focus-visible, .button:focus-visible, input:focus-visible, textarea:focus-visible {
-        outline: 3px solid #6366f1;
+        outline: 3px solid #94703F;
         outline-offset: 2px;
       }
-      button.primary { border-color: #3730a3; background: #3730a3; color: white; }
-      button.primary:hover { background: #312e81; }
+      button.primary { border-color: #14263D; background: #14263D; color: white; }
+      button.primary:hover { filter: brightness(.9); }
       button.danger { color: #991b1b; }
       button:disabled { opacity: .55; cursor: wait; }
       header {
@@ -49,9 +81,9 @@
         margin-inline: auto;
       }
       .header-inner { padding-block: 1.4rem; }
-      h1 { margin: 0; color: #0f172a; font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.2; }
-      h2 { margin: 0 0 .4rem; color: #0f172a; font-size: 1.35rem; }
-      h3 { margin: 0; color: #0f172a; font-size: 1rem; }
+      h1 { margin: 0; color: #14263D; font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.2; }
+      h2 { margin: 0 0 .4rem; color: #14263D; font-size: 1.35rem; }
+      h3 { margin: 0; color: #14263D; font-size: 1rem; }
       p { margin: .4rem 0 0; color: #475569; }
       main { padding-block: 1.5rem 4rem; }
       .intro { margin-bottom: 1.25rem; }
@@ -65,11 +97,11 @@
       #status.error { color: #991b1b; }
       .notice {
         margin-block: .8rem 1.2rem;
-        border-left: 4px solid #b45309;
+        border-left: 4px solid #94703F;
         border-radius: .4rem;
         padding: .8rem 1rem;
-        background: #fffbeb;
-        color: #78350f;
+        background: #F8F7F4;
+        color: #14263D;
       }
       .layout { display: grid; gap: 1.5rem; align-items: start; }
       .editor { display: grid; gap: 1rem; }
@@ -96,7 +128,7 @@
         border-radius: .55rem;
         padding: .65rem .75rem;
         background: white;
-        color: #0f172a;
+        color: #14263D;
         font-weight: 400;
       }
       textarea { min-height: 5rem; resize: vertical; }
@@ -118,7 +150,7 @@
         border-radius: 50%;
         border: 1px solid #cbd5e1;
         object-fit: cover;
-        background: #f1f5f9;
+        background: #F8F7F4;
       }
       #photo-preview.visible { display: block; }
       .preview-panel { overflow: hidden; }
@@ -131,7 +163,7 @@
         margin-top: .8rem;
         border: 0;
         border-top: 1px solid #e2e8f0;
-        background: #f8fafc;
+        background: #F8F7F4;
       }
       .small { font-size: .875rem; }
       .visually-hidden {
@@ -153,7 +185,7 @@
         border-radius: .5rem;
         padding: .7rem 1rem;
         background: white;
-        color: #0f172a;
+        color: #14263D;
         box-shadow: 0 2px 8px rgb(15 23 42 / 15%);
       }
       .skip-link:focus { top: 1rem; }
@@ -223,7 +255,7 @@
         <aside class="panel preview-panel" aria-label="Aperçu du CV">
           <h2>Aperçu en direct</h2>
           <p>Les caractères comme &lt;b&gt; restent du texte et ne sont pas interprétés comme du code.</p>
-          <iframe id="preview" title="Aperçu du CV modifié" sandbox=""></iframe>
+          <iframe id="preview" title="Aperçu du CV modifié" sandbox="allow-same-origin"></iframe>
         </aside>
       </div>
     </main>
@@ -506,11 +538,15 @@
             `<li>${escapeHtml(item.label)}${item.href ? ` — ${escapeHtml(item.href)}` : ''}</li>`)
           const linksHtml = list(data.person.links, (item) =>
             `<li>${escapeHtml(item.label)}${item.href ? ` — ${escapeHtml(item.href)}` : ''}</li>`)
-          const markup = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-            *{box-sizing:border-box}body{margin:0;padding:1.2rem;background:#f8fafc;color:#334155;font:15px/1.6 system-ui,sans-serif}
-            main{max-width:48rem;margin:auto}header{padding:1rem 0 1.5rem;border-bottom:1px solid #cbd5e1}
+          const markup = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src * data:"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+            @font-face{font-family:"Inter Variable";font-style:normal;font-weight:100 900;font-display:swap;src:url("/fonts/inter-latin-wght-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+            @font-face{font-family:"Inter Variable";font-style:normal;font-weight:100 900;font-display:swap;src:url("/fonts/inter-latin-ext-wght-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+            @font-face{font-family:"Inter Variable";font-style:normal;font-weight:100 900;font-display:swap;src:url("/fonts/inter-cyrillic-wght-normal.woff2") format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+            @font-face{font-family:"Inter Variable";font-style:normal;font-weight:100 900;font-display:swap;src:url("/fonts/inter-cyrillic-ext-wght-normal.woff2") format("woff2");unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+            *{box-sizing:border-box}body{margin:0;padding:1.2rem;background:#F8F7F4;color:#334155;font:15px/1.6 "Inter Variable",Inter,ui-sans-serif,system-ui,sans-serif}
+            main{max-width:48rem;margin:auto}header{padding:1rem 0 1.5rem;border-bottom:1px solid #94703F}
             .hero{display:flex;align-items:center;gap:1rem}.portrait{width:5rem;height:5rem;border-radius:50%;object-fit:cover}
-            h1{margin:.2rem 0;color:#0f172a;font-size:2rem}h2{margin:1.4rem 0 .6rem;color:#0f172a;font-size:1.2rem}
+            h1{margin:.2rem 0;color:#14263D;font-size:2rem}h2{margin:1.4rem 0 .6rem;color:#14263D;font-size:1.2rem}
             p{margin:.3rem 0;color:#475569}section{padding:.35rem 0 1rem;border-bottom:1px solid #e2e8f0}
             article{padding:.45rem 0}article span,li span{color:#475569}header>p{margin-top:.7rem}
             ul{margin:.2rem 0;padding-left:1.25rem} .empty{color:#64748b;font-style:italic}
