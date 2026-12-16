@@ -1,6 +1,20 @@
 import './style.css'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import {
+  BriefcaseBusiness,
+  createIcons,
+  FolderKanban,
+  GraduationCap,
+  Languages,
+  Link,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  UserRound,
+  Wrench,
+} from 'lucide'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -39,12 +53,35 @@ const headerLayout = photoSrc
   ? 'grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-3 md:grid-cols-[minmax(0,1fr)_15rem] md:gap-4 print:grid-cols-[minmax(0,1fr)_15rem] print:gap-4'
   : ''
 
+const sectionIcons = {
+  profil: 'user-round',
+  experiences: 'briefcase-business',
+  formation: 'graduation-cap',
+  competences: 'wrench',
+  langues: 'languages',
+  projets: 'folder-kanban',
+  contact: 'message-circle',
+}
+
+const iconForContact = (item) => {
+  const label = String(item.label ?? '').toLocaleLowerCase('fr')
+  const href = String(item.href ?? '').trim().toLowerCase()
+
+  if (href.startsWith('mailto:') || /\b(e-?mail|courriel)\b/.test(label)) return 'mail'
+  if (href.startsWith('tel:') || /\b(téléphone|telephone|phone|mobile)\b/.test(label)) return 'phone'
+  if (/\b(adresse|localisation|location)\b/.test(label)) return 'map-pin'
+  return 'link'
+}
+
 const sectionLink = ({ id, label }) =>
   `<a class="shrink-0 rounded-full px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-ivory hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" href="#${escapeHtml(id)}">${escapeHtml(label)}</a>`
 
 const section = (id, heading, content) => `
   <section id="${escapeHtml(id)}" class="cv-section scroll-mt-28 border-b border-slate-200 py-10 sm:py-14">
-    <h2 class="mb-6 text-2xl font-semibold tracking-tight text-navy sm:text-3xl">${escapeHtml(heading)}</h2>
+    <h2 class="mb-6 flex items-center gap-3 text-2xl font-semibold tracking-tight text-navy sm:text-3xl">
+      <i data-lucide="${sectionIcons[id]}" class="size-5 shrink-0 text-gold sm:size-6" aria-hidden="true"></i>
+      <span>${escapeHtml(heading)}</span>
+    </h2>
     ${content}
   </section>
 `
@@ -114,9 +151,10 @@ const contactItems = cv.contact.length
   ? `<ul class="flex flex-wrap gap-3">${cv.contact
       .map((item) => {
         const href = safeHref(item.href)
+        const icon = `<i data-lucide="${iconForContact(item)}" class="size-4 shrink-0 text-gold" aria-hidden="true"></i>`
         return href
-          ? `<li><a class="inline-flex rounded-lg border border-slate-300 px-4 py-2 font-medium text-navy underline decoration-gold underline-offset-4 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" href="${escapeHtml(href)}">${escapeHtml(item.label)}</a></li>`
-          : `<li><span class="inline-flex rounded-lg border border-slate-300 px-4 py-2 font-medium text-slate-800">${escapeHtml(item.label)}</span></li>`
+          ? `<li><a class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 font-medium text-navy underline decoration-gold underline-offset-4 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" href="${escapeHtml(href)}">${icon}${escapeHtml(item.label)}</a></li>`
+          : `<li><span class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 font-medium text-slate-800">${icon}${escapeHtml(item.label)}</span></li>`
       })
       .join('')}</ul>`
   : `<p class="text-slate-600">${escapeHtml(ui.emptyContact)}</p>`
@@ -176,6 +214,22 @@ app.innerHTML = `
     </footer>
   </main>
 `
+
+createIcons({
+  icons: {
+    BriefcaseBusiness,
+    FolderKanban,
+    GraduationCap,
+    Languages,
+    Link,
+    Mail,
+    MapPin,
+    MessageCircle,
+    Phone,
+    UserRound,
+    Wrench,
+  },
+})
 
 document.title = cv.pageTitle
 document.querySelector('meta[name="description"]').content = cv.pageDescription
