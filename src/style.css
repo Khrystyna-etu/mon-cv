@@ -105,7 +105,18 @@ body {
     padding-left: 5mm !important;
   }
 
-  #formation li,
+  #experiences li,
+  #formation li {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #formation li {
+    padding: 2mm 3mm !important;
+    border-radius: 2mm !important;
+    box-shadow: none !important;
+  }
+
   #competences li,
   #langues li,
   #projets li {

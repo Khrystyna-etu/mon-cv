@@ -90,13 +90,13 @@ const section = (id, heading, content) => `
 const experienceItems = cv.experiences
   .map(
     (item) => `
-      <li class="relative border-l border-slate-300 pb-8 pl-6 last:pb-0">
-        <span class="absolute -left-1.5 top-1.5 size-3 rounded-full border-2 border-gold bg-white" aria-hidden="true"></span>
+      <li class="group relative rounded-r-lg border-l border-gold pb-7 pl-6 pr-3 transition duration-200 hover:bg-white hover:shadow-sm last:pb-0">
+        <span class="absolute -left-1.5 top-2 size-3 rounded-full border-2 border-gold bg-white transition-colors group-hover:bg-gold" aria-hidden="true"></span>
         <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
           <h3 class="font-semibold text-navy">${escapeHtml(item.title)}</h3>
-          ${item.period ? `<p class="text-sm font-medium text-slate-600">${escapeHtml(item.period)}</p>` : ''}
+          ${item.period ? `<p class="w-fit rounded-full bg-ivory px-2.5 py-1 text-xs font-semibold text-gold">${escapeHtml(item.period)}</p>` : ''}
         </div>
-        <p class="mt-1 text-slate-700">${escapeHtml(item.organization)}${item.location ? ` · ${escapeHtml(item.location)}` : ''}</p>
+        <p class="mt-1 text-sm text-slate-700"><span class="font-semibold text-navy">${escapeHtml(item.organization)}</span>${item.location ? ` <span class="font-medium text-slate-600">· ${escapeHtml(item.location)}</span>` : ''}</p>
       </li>
     `,
   )
@@ -105,9 +105,10 @@ const experienceItems = cv.experiences
 const educationItems = cv.education
   .map(
     (item) => `
-      <li class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <li class="group relative rounded-r-lg border-l border-gold pb-7 pl-6 pr-3 transition duration-200 hover:bg-white hover:shadow-sm last:pb-0">
+        <span class="absolute -left-1.5 top-2 size-3 rounded-full border-2 border-gold bg-white transition-colors group-hover:bg-gold" aria-hidden="true"></span>
         <h3 class="font-semibold leading-relaxed text-navy">${escapeHtml(item.title)}</h3>
-        <p class="mt-2 text-slate-600">${escapeHtml(item.organization)}</p>
+        <p class="mt-1 text-sm font-semibold text-navy">${escapeHtml(item.organization)}</p>
       </li>
     `,
   )
@@ -205,7 +206,7 @@ app.innerHTML = `
 
     ${section('profil', ui.profileHeading, `<p class="max-w-3xl text-lg leading-relaxed text-slate-700">${escapeHtml(person.summary)}</p>`)}
     ${section('experiences', ui.experienceHeading, `<ol class="max-w-3xl">${experienceItems}</ol>`)}
-    ${section('formation', ui.educationHeading, `<ul class="grid gap-4 md:grid-cols-2">${educationItems}</ul>`)}
+    ${section('formation', ui.educationHeading, `<ol class="max-w-3xl">${educationItems}</ol>`)}
     ${section('competences', ui.skillsHeading, `<ul class="grid gap-3 sm:grid-cols-2">${skillItems}</ul>`)}
     ${section('langues', ui.languagesHeading, `<ul class="grid gap-3 sm:grid-cols-2">${languageItems}</ul>`)}
     ${section('projets', ui.projectsHeading, projectItems)}
