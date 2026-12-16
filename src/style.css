@@ -31,6 +31,12 @@ body {
   [data-aos] {
     opacity: 1 !important;
     transform: none !important;
+    transition: none !important;
+  }
+
+  .cv-header-photo {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   section,

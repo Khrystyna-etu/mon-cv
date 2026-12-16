@@ -33,6 +33,9 @@ const photo = person.photo
 const photoSrc = photo?.dataUrl && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(photo.dataUrl)
   ? photo.dataUrl
   : ''
+const headerLayout = photoSrc
+  ? 'grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-3 md:grid-cols-[minmax(0,1fr)_15rem] md:gap-4 print:grid-cols-[minmax(0,1fr)_15rem] print:gap-4'
+  : ''
 
 const sectionLink = ({ id, label }) =>
   `<a class="shrink-0 rounded-full px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-ivory hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" href="#${escapeHtml(id)}">${escapeHtml(label)}</a>`
@@ -138,13 +141,13 @@ app.innerHTML = `
 
   <main id="contenu" class="mx-auto max-w-5xl px-5 pb-20 pt-24 sm:px-8 sm:pt-28">
     <header class="border-b border-slate-200 pb-10 pt-5 sm:pb-14" data-aos="fade-up">
-      <div class="flex flex-col-reverse gap-6 sm:flex-row sm:items-start sm:justify-between">
-        <div>
+      <div class="${headerLayout}">
+        <div class="min-w-0">
           <p class="mb-3 border-l-2 border-gold pl-3 text-sm font-semibold uppercase tracking-[0.16em] text-navy">${escapeHtml(person.title)}</p>
-          <h1 class="max-w-3xl text-4xl font-bold tracking-tight text-navy sm:text-6xl">${escapeHtml(person.name)}</h1>
-          <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-700 sm:text-xl">${escapeHtml(person.summary)}</p>
+          <h1 class="max-w-3xl text-3xl font-bold leading-tight tracking-tight text-navy sm:text-6xl">${escapeHtml(person.name)}</h1>
+          <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate-700 sm:mt-5 sm:text-xl">${escapeHtml(person.summary)}</p>
         </div>
-        ${photoSrc ? `<img class="mx-auto size-28 rounded-full object-cover ring-4 ring-white shadow-md sm:mx-0 sm:size-36" src="${photoSrc}" alt="${escapeHtml(photo.alt || person.name)}" />` : ''}
+        ${photoSrc ? `<img class="cv-header-photo size-24 shrink-0 rounded-xl border border-gold object-cover shadow-sm md:size-60 print:size-60" src="${photoSrc}" alt="${escapeHtml(photo.alt || person.name)}" />` : ''}
       </div>
       <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
         <a class="inline-flex items-center gap-2 rounded-lg bg-navy px-5 py-3 font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" href="#contact">

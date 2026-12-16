@@ -523,6 +523,7 @@
           const profilePhoto = data.person.photo && IMAGE_PATTERN.test(data.person.photo.dataUrl)
             ? `<img class="portrait" src="${data.person.photo.dataUrl}" alt="${escapeHtml(data.person.photo.alt || data.person.name)}">`
             : ''
+          const heroClass = profilePhoto ? 'hero with-photo' : 'hero'
           const list = (items, renderItem) => items.map(renderItem).join('')
           const experienceHtml = list(data.experiences, (item) =>
             `<article><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.period)}</span><p>${escapeHtml([item.organization, item.location].filter(Boolean).join(' · '))}</p></article>`)
@@ -545,12 +546,14 @@
             @font-face{font-family:"Inter Variable";font-style:normal;font-weight:100 900;font-display:swap;src:url("/fonts/inter-cyrillic-ext-wght-normal.woff2") format("woff2");unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
             *{box-sizing:border-box}body{margin:0;padding:1.2rem;background:#F8F7F4;color:#334155;font:15px/1.6 "Inter Variable",Inter,ui-sans-serif,system-ui,sans-serif}
             main{max-width:48rem;margin:auto}header{padding:1rem 0 1.5rem;border-bottom:1px solid #94703F}
-            .hero{display:flex;align-items:center;gap:1rem}.portrait{width:5rem;height:5rem;border-radius:50%;object-fit:cover}
+            .hero.with-photo{display:grid;grid-template-columns:minmax(0,1fr) 6rem;align-items:center;gap:.75rem}.copy{min-width:0}
+            .portrait{width:6rem;height:6rem;border:1px solid #94703F;border-radius:.75rem;object-fit:cover}
+            @media(min-width:30rem){.hero.with-photo{grid-template-columns:minmax(0,1fr) 15rem;gap:1rem}.portrait{width:15rem;height:15rem}}
             h1{margin:.2rem 0;color:#14263D;font-size:2rem}h2{margin:1.4rem 0 .6rem;color:#14263D;font-size:1.2rem}
             p{margin:.3rem 0;color:#475569}section{padding:.35rem 0 1rem;border-bottom:1px solid #e2e8f0}
             article{padding:.45rem 0}article span,li span{color:#475569}header>p{margin-top:.7rem}
             ul{margin:.2rem 0;padding-left:1.25rem} .empty{color:#64748b;font-style:italic}
-          </style></head><body><main><header><div class="hero">${profilePhoto}<div><h1>${escapeHtml(data.person.name)}</h1><p>${escapeHtml(data.person.title)}</p></div></div><p>${escapeHtml(data.person.summary)}</p>${linksHtml ? `<ul>${linksHtml}</ul>` : ''}</header>
+          </style></head><body><main><header><div class="${heroClass}"><div class="copy"><h1>${escapeHtml(data.person.name)}</h1><p>${escapeHtml(data.person.title)}</p><p>${escapeHtml(data.person.summary)}</p></div>${profilePhoto}</div>${linksHtml ? `<ul>${linksHtml}</ul>` : ''}</header>
             <section><h2>Profil</h2><p>${escapeHtml(data.person.summary)}</p></section>
             <section><h2>Expériences</h2>${experienceHtml || '<p class="empty">Aucune expérience renseignée.</p>'}</section>
             <section><h2>Formation</h2>${educationHtml || '<p class="empty">Aucune formation renseignée.</p>'}</section>
