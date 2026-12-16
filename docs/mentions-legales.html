@@ -6,10 +6,10 @@
     <meta name="theme-color" content="#F8F7F4" />
     <title>Mentions légales — CV</title>
     <style>
-      @font-face { font-family: "Inter Variable"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-      @font-face { font-family: "Inter Variable"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/inter-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
-      @font-face { font-family: "Inter Variable"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/inter-cyrillic-wght-normal.woff2") format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
-      @font-face { font-family: "Inter Variable"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/inter-cyrillic-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
+      @font-face { font-family: "Inter Variable"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("./fonts/inter-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+      @font-face { font-family: "Inter Variable"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("./fonts/inter-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+      @font-face { font-family: "Inter Variable"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("./fonts/inter-cyrillic-wght-normal.woff2") format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+      @font-face { font-family: "Inter Variable"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("./fonts/inter-cyrillic-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
       :root { font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif; color: #14263D; background: #F8F7F4; }
       * { box-sizing: border-box; }
       body { margin: 0; line-height: 1.65; }
@@ -19,6 +19,7 @@
       h1 { margin: .4rem 0 1.5rem; font-size: clamp(2rem, 7vw, 3.5rem); letter-spacing: -.04em; }
       h2 { margin: 1.8rem 0 .4rem; font-size: 1.25rem; }
       p { color: #475569; }
+      address { margin: .4rem 0; color: #475569; font-style: normal; }
       .card { border: 1px solid #e2e8f0; border-radius: 1rem; padding: 1.5rem; background: white; box-shadow: 0 2px 8px rgb(15 23 42 / 4%); }
       .notice { border-left: 4px solid #94703F; padding-left: 1rem; color: #14263D; }
       a { color: #14263D; font-weight: 650; text-underline-offset: .2em; }
@@ -32,21 +33,38 @@
       <p class="eyebrow">CV en ligne</p>
       <h1>Mentions légales</h1>
       <div class="card">
-        <p class="notice">Les informations d’éditeur et d’hébergement n’ont pas été fournies. Cette page doit être complétée par la personne responsable du site avant sa mise en ligne.</p>
+        <p class="notice">Site personnel non commercial, réalisé dans le cadre du cours de Management Digital en Master 1 à l’Université Paris-Saclay.</p>
         <section>
           <h2>Éditeur du site</h2>
-          <p>Identité et coordonnées : non renseignées.</p>
+          <p>Éditrice : Khrystyna Protsyk.</p>
+          <p>Contact professionnel : <a href="mailto:khrystyna.protsyk.work@gmail.com">khrystyna.protsyk.work@gmail.com</a></p>
         </section>
         <section>
           <h2>Hébergement</h2>
-          <p>Nom et coordonnées de l’hébergeur : non renseignés.</p>
+          <p>Hébergeur : GitHub Pages, service d’hébergement statique fourni par GitHub, Inc.</p>
+          <address>
+            GitHub, Inc.<br />
+            88 Colin P. Kelly Jr. St.<br />
+            San Francisco, CA 94107<br />
+            États-Unis
+          </address>
+          <p>Adresse publiée dans la <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">déclaration de confidentialité officielle de GitHub</a>.</p>
         </section>
         <section>
-          <h2>Contact</h2>
-          <p>Aucune coordonnée de contact n’a été fournie pour cette page.</p>
+          <h2>Propriété intellectuelle</h2>
+          <p>Sauf indication contraire, les textes du CV, la photo et les éléments de présentation publiés sur ce site sont réservés à leur ayant droit. Toute reproduction ou réutilisation nécessite son autorisation préalable, sous réserve des exceptions prévues par la loi.</p>
+          <p>Les composants tiers, notamment la police Inter et les icônes Lucide, restent soumis à leurs licences respectives.</p>
+        </section>
+        <section>
+          <h2>Données personnelles</h2>
+          <p>Le site présente les informations de parcours, la photo et les coordonnées que l’éditrice choisit d’y publier, afin de présenter son CV et de permettre des prises de contact professionnelles. Ces informations sont accessibles publiquement tant que le CV reste en ligne.</p>
+          <p>Le site ne comporte ni compte utilisateur, ni formulaire de contact, ni outil d’analyse d’audience ou de publicité, et son code ne transmet pas les données à un serveur applicatif. Les liens de contact, lorsqu’ils sont ajoutés, ouvrent les services correspondants, qui appliquent leurs propres règles de confidentialité.</p>
+          <p>La page d’administration conserve un brouillon dans le stockage local du navigateur (<code>localStorage</code>) utilisé. Ce brouillon n’est pas envoyé par l’administration ; il demeure sur cet appareil et peut être supprimé depuis l’administration ou en effaçant les données du site dans le navigateur. Les informations publiées dans le CV deviennent visibles par les visiteurs.</p>
+          <p>Le code du site ne met en place ni cookie publicitaire ni traceur d’audience. La <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">documentation officielle de GitHub Pages</a> indique que l’adresse IP des visiteurs est enregistrée et stockée à des fins de sécurité. Les traitements de GitHub sont décrits dans sa <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">déclaration de confidentialité</a>.</p>
+          <p>Les données du CV restent publiées jusqu’à leur modification ou au retrait du site. Toute personne concernée peut, selon les conditions prévues par la réglementation, demander l’accès, la rectification ou l’effacement de ses données, ainsi que la limitation du traitement ou s’y opposer. Pour les informations publiées dans le CV, contactez l’éditrice à l’adresse professionnelle indiquée ci-dessus ; pour les traitements propres à GitHub, adressez-vous à GitHub. Une réclamation peut également être adressée à la <a href="https://www.cnil.fr/fr/les-droits-pour-maitriser-vos-donnees-personnelles">CNIL</a>.</p>
         </section>
       </div>
-      <a class="back" href="/">Retour au CV</a>
+      <a class="back" href="./index.html">Retour au CV</a>
     </main>
   </body>
 </html>
