@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
   BriefcaseBusiness,
   createIcons,
+  Download,
   FolderKanban,
   GraduationCap,
   Languages,
@@ -50,7 +51,7 @@ const photoSrc = photo?.dataUrl && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-
   ? photo.dataUrl
   : ''
 const headerLayout = photoSrc
-  ? 'grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-3 md:grid-cols-[minmax(0,1fr)_15rem] md:gap-4 print:grid-cols-[minmax(0,1fr)_15rem] print:gap-4'
+  ? 'grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-3 md:grid-cols-[minmax(0,1fr)_15rem] md:gap-4 print:grid-cols-[minmax(0,1fr)_7rem] print:gap-3'
   : ''
 
 const sectionIcons = {
@@ -185,15 +186,19 @@ app.innerHTML = `
         <div class="min-w-0">
           <p class="cv-hero-reveal mb-3 border-l-2 border-gold pl-3 text-sm font-semibold uppercase tracking-[0.16em] text-navy">${escapeHtml(person.title)}</p>
           <h1 class="cv-hero-reveal max-w-3xl text-3xl font-bold leading-tight tracking-tight text-navy sm:text-6xl">${escapeHtml(person.name)}</h1>
-          <p class="cv-hero-reveal mt-4 max-w-2xl text-base leading-relaxed text-slate-700 sm:mt-5 sm:text-xl">${escapeHtml(person.summary)}</p>
+          <p class="cv-hero-reveal cv-hero-summary mt-4 max-w-2xl text-base leading-relaxed text-slate-700 sm:mt-5 sm:text-xl">${escapeHtml(person.summary)}</p>
         </div>
-        ${photoSrc ? `<img class="cv-hero-reveal cv-header-photo size-24 shrink-0 rounded-xl border border-gold object-cover shadow-sm md:size-60 print:size-60" src="${photoSrc}" alt="${escapeHtml(photo.alt || person.name)}" />` : ''}
+        ${photoSrc ? `<img class="cv-hero-reveal cv-header-photo size-24 shrink-0 rounded-xl border border-gold object-cover shadow-sm md:size-60 print:size-28" src="${photoSrc}" alt="${escapeHtml(photo.alt || person.name)}" />` : ''}
       </div>
-      <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <a class="inline-flex items-center gap-2 rounded-lg bg-navy px-5 py-3 font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" href="#contact">
+      <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 print:mt-0">
+        <a class="inline-flex items-center gap-2 rounded-lg bg-navy px-5 py-3 font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold print:hidden" href="#contact">
           ${escapeHtml(ui.contactLink)}
           <svg aria-hidden="true" class="size-4" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
+        <button class="inline-flex items-center gap-2 rounded-lg border border-gold bg-white px-4 py-3 font-semibold text-navy transition hover:bg-ivory focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold print:hidden" type="button" id="print-cv-header">
+          <i data-lucide="download" class="size-4 shrink-0 text-gold" aria-hidden="true"></i>
+          <span>Télécharger le CV en PDF</span>
+        </button>
         ${personalLinks}
       </div>
     </header>
@@ -218,6 +223,7 @@ app.innerHTML = `
 createIcons({
   icons: {
     BriefcaseBusiness,
+    Download,
     FolderKanban,
     GraduationCap,
     Languages,
@@ -233,7 +239,9 @@ createIcons({
 
 document.title = cv.pageTitle
 document.querySelector('meta[name="description"]').content = cv.pageDescription
-document.querySelector('#print-cv').addEventListener('click', () => window.print())
+document.querySelectorAll('#print-cv, #print-cv-header').forEach((button) => {
+  button.addEventListener('click', () => window.print())
+})
 
 const animationMedia = gsap.matchMedia()
 
