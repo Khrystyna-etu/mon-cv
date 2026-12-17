@@ -47,7 +47,7 @@
 
       * { box-sizing: border-box; }
       body { margin: 0; line-height: 1.55; }
-      button, input, textarea { font: inherit; }
+      button, input, textarea, select { font: inherit; }
       button, .button {
         display: inline-flex;
         align-items: center;
@@ -64,7 +64,7 @@
         cursor: pointer;
       }
       button:hover, .button:hover { background: #F8F7F4; }
-      button:focus-visible, .button:focus-visible, input:focus-visible, textarea:focus-visible {
+      button:focus-visible, .button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
         outline: 3px solid #94703F;
         outline-offset: 2px;
       }
@@ -103,15 +103,16 @@
         background: #F8F7F4;
         color: #14263D;
       }
-      .layout { display: grid; gap: 1.5rem; align-items: start; }
-      .editor { display: grid; gap: 1rem; }
+      .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+      .editor, .preview-panel { min-width: 0; }
+      .editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
       .panel, .section-panel, .item-card {
         border: 1px solid #e2e8f0;
         border-radius: .9rem;
         background: white;
         box-shadow: 0 2px 8px rgb(15 23 42 / 4%);
       }
-      .section-panel { padding: 1.1rem; }
+      .section-panel { min-width: 0; padding: 1.1rem; }
       .section-panel > p { margin-bottom: 1rem; }
       .item-list { display: grid; gap: .8rem; }
       .item-card { padding: 1rem; }
@@ -122,7 +123,7 @@
       .fields { display: grid; gap: .8rem; }
       .fields.two-col { grid-template-columns: 1fr; }
       label { display: grid; gap: .32rem; color: #334155; font-size: .92rem; font-weight: 650; }
-      input[type="text"], input[type="url"], input[type="email"], textarea {
+      input[type="text"], input[type="url"], input[type="email"], textarea, select {
         width: 100%;
         border: 1px solid #cbd5e1;
         border-radius: .55rem;
@@ -132,7 +133,7 @@
         font-weight: 400;
       }
       textarea { min-height: 5rem; resize: vertical; }
-      input[type="file"] { max-width: 100%; }
+      input[type="file"]:not([hidden]) { display: block; width: 100%; max-width: 100%; }
       .add-row { margin-top: .8rem; }
       .photo-box {
         display: flex;
@@ -143,6 +144,7 @@
         border-top: 1px solid #e2e8f0;
         padding-top: 1rem;
       }
+      .photo-box > div { flex: 1 1 12rem; min-width: 0; }
       #photo-preview {
         display: none;
         width: 6rem;
@@ -249,6 +251,27 @@
             </label>
             <div id="collection-links"></div>
           </section>
+          <section class="section-panel" aria-labelledby="contact-fields-heading">
+            <h2 id="contact-fields-heading">Coordonnées</h2>
+            <p>Les champs laissés vides ne seront pas affichés sur le CV.</p>
+            <div class="fields">
+              <label>Numéro de téléphone
+                <input type="text" data-contact-field="phone" autocomplete="tel" />
+              </label>
+              <label>Adresse e-mail
+                <input type="email" data-contact-field="email" autocomplete="email" />
+              </label>
+              <label>Nom affiché pour LinkedIn
+                <input type="text" data-contact-field="linkedinName" />
+              </label>
+              <label>URL du profil LinkedIn
+                <input type="url" data-contact-field="linkedinUrl" placeholder="https://www.linkedin.com/in/…" />
+              </label>
+              <label>Localisation (ville et pays)
+                <input type="text" data-contact-field="location" autocomplete="address-level2" />
+              </label>
+            </div>
+          </section>
           <div id="collections"></div>
         </form>
 
@@ -267,6 +290,13 @@
         const MAX_IMAGE_BYTES = 20 * 1024 * 1024
         const TARGET_IMAGE_BYTES = 420 * 1024
         const IMAGE_PATTERN = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/
+        const SKILL_CATEGORIES = [
+          'Management et gestion de projet',
+          'Marketing et communication',
+          'Outils numériques',
+          'Savoir-être',
+        ]
+        const SKILL_LEVELS = ['Notions', 'Intermédiaire', 'Avancé', 'Expert']
         const $ = (selector) => document.querySelector(selector)
         const status = $('#status')
         const editor = $('#editor')
@@ -286,8 +316,9 @@
               { key: 'organization', label: 'Organisation' },
               { key: 'location', label: 'Lieu' },
               { key: 'period', label: 'Période' },
+              { key: 'description', label: 'Missions et réalisations (une ligne par puce)', multiline: true },
             ],
-            blank: () => ({ title: '', organization: '', location: '', period: '' }),
+            blank: () => ({ title: '', organization: '', location: '', period: '', description: '' }),
           },
           {
             key: 'education',
@@ -305,9 +336,10 @@
             addLabel: 'Ajouter une compétence',
             fields: [
               { key: 'name', label: 'Compétence' },
-              { key: 'level', label: 'Niveau (laisser vide si non précisé)' },
+              { key: 'category', label: 'Catégorie', options: SKILL_CATEGORIES },
+              { key: 'level', label: 'Niveau', options: SKILL_LEVELS },
             ],
-            blank: () => ({ name: '', level: null }),
+            blank: () => ({ name: '', category: SKILL_CATEGORIES[0], level: null }),
           },
           {
             key: 'languages',
@@ -331,8 +363,8 @@
           },
           {
             key: 'contact',
-            title: 'Contact',
-            addLabel: 'Ajouter une coordonnée',
+            title: 'Autres coordonnées',
+            addLabel: 'Ajouter une autre coordonnée',
             fields: [
               { key: 'label', label: 'Libellé (par exemple « Courriel »)' },
               { key: 'href', label: 'Adresse ou lien (mailto:, https://, tel:…)' },
@@ -362,6 +394,28 @@
           return typeof value === 'string' ? value : value == null ? '' : String(value)
         }
 
+        function inferSkillCategory(name) {
+          const normalized = asText(name).toLocaleLowerCase('fr')
+          if (/travail en équipe|esprit d'équipe|collaboration|autonomie|rigueur|adaptabilité/.test(normalized)) return SKILL_CATEGORIES[3]
+          if (/analyse de données|outils? numériques?|excel|informatique|tableur/.test(normalized)) return SKILL_CATEGORIES[2]
+          if (/marketing|communication|réseaux sociaux/.test(normalized)) return SKILL_CATEGORIES[1]
+          return SKILL_CATEGORIES[0]
+        }
+
+        function isLinkedInLink(item) {
+          return /linkedin\.com/i.test(`${asText(item.label)} ${asText(item.href)}`)
+        }
+
+        function legacyContactType(item) {
+          const label = asText(item.label).toLocaleLowerCase('fr')
+          const href = asText(item.href).toLowerCase()
+          if (item.type === 'linkedin' || /linkedin\.com/i.test(href)) return 'linkedin'
+          if (item.type === 'email' || href.startsWith('mailto:') || /\b(e-?mail|courriel)\b/.test(label)) return 'email'
+          if (item.type === 'phone' || href.startsWith('tel:') || /\b(téléphone|telephone|phone|mobile)\b/.test(label)) return 'phone'
+          if (item.type === 'location' || /\b(adresse|localisation|location)\b/.test(label)) return 'location'
+          return ''
+        }
+
         function normalise(input, fallback = sourceData) {
           if (!input || typeof input !== 'object' || Array.isArray(input)) {
             throw new Error('Le fichier doit contenir un objet JSON de CV.')
@@ -370,12 +424,20 @@
           Object.assign(result, input)
           result.ui = { ...fallback.ui, ...asObject(input.ui) }
           result.person = { ...fallback.person, ...asObject(input.person) }
+          const inputPerson = asObject(input.person)
           for (const key of ['name', 'title', 'summary']) {
             result.person[key] = asText(result.person[key])
           }
-          result.person.links = Array.isArray(result.person.links)
+          const originalLinks = Array.isArray(result.person.links)
             ? result.person.links.map((item) => ({ label: asText(asObject(item).label), href: asText(asObject(item).href) }))
             : []
+          const legacyLinkedIn = originalLinks.find(isLinkedInLink)
+          const linkedinInput = asObject(inputPerson.linkedin)
+          result.person.linkedin = {
+            name: asText(linkedinInput.name || legacyLinkedIn?.label),
+            url: asText(linkedinInput.url || legacyLinkedIn?.href),
+          }
+          result.person.links = originalLinks.filter((item) => !isLinkedInLink(item))
 
           if (result.person.photo != null) {
             const photo = asObject(result.person.photo)
@@ -387,24 +449,57 @@
           }
 
           const fieldsByCollection = {
-            experiences: ['title', 'organization', 'location', 'period'],
+            experiences: ['title', 'organization', 'location', 'period', 'description'],
             education: ['title', 'organization'],
-            skills: ['name', 'level'],
+            skills: ['name', 'category', 'level'],
             languages: ['name', 'level'],
             projects: ['name', 'description'],
             contact: ['label', 'href'],
           }
+          const legacyContacts = Array.isArray(input.contact) ? input.contact.map(asObject) : []
+          const contactInput = asObject(input.contactInfo)
+          result.contactInfo = {
+            phone: asText(contactInput.phone),
+            email: asText(contactInput.email),
+            location: asText(contactInput.location),
+          }
+          const consumedContacts = new Set()
+          legacyContacts.forEach((item, index) => {
+            const type = legacyContactType(item)
+            if (!type) return
+            const href = asText(item.href)
+            if (type === 'linkedin') {
+              if (!result.person.linkedin.url) {
+                result.person.linkedin = {
+                  name: asText(item.label).toLowerCase().includes('linkedin') ? result.person.name : asText(item.label),
+                  url: href,
+                }
+              }
+            } else if (!result.contactInfo[type]) {
+              result.contactInfo[type] = type === 'email' && href.toLowerCase().startsWith('mailto:')
+                ? href.slice(7)
+                : type === 'phone' && href.toLowerCase().startsWith('tel:')
+                  ? href.slice(4)
+                  : type === 'location'
+                    ? href || asText(item.value) || asText(item.label)
+                    : asText(item.label)
+            }
+            consumedContacts.add(index)
+          })
           for (const [key, fields] of Object.entries(fieldsByCollection)) {
             const items = Array.isArray(input[key]) ? input[key] : []
             result[key] = items.map((entry) => {
               const item = asObject(entry)
-              return Object.fromEntries(fields.map((field) => [
-                field,
-                key === 'skills' && field === 'level' && item[field] == null
-                  ? null
-                  : asText(item[field]),
-              ]))
-            })
+              const normalizedItem = Object.fromEntries(fields.map((field) => {
+                if (key === 'skills' && field === 'category') {
+                  const category = asText(item.category)
+                  return [field, SKILL_CATEGORIES.includes(category) ? category : inferSkillCategory(item.name)]
+                }
+                if (key === 'skills' && field === 'level' && item[field] == null) return [field, null]
+                return [field, asText(item[field])]
+              }))
+              return normalizedItem
+            }).filter((_item, index) => key !== 'contact' || !consumedContacts.has(index))
           }
           if (result.person.photo && !result.person.photo.alt) result.person.photo.alt = result.person.name
           return result
@@ -424,18 +519,47 @@
         function renderField(parent, collection, index, field) {
           const label = document.createElement('label')
           label.textContent = field.label
-          const control = document.createElement(field.multiline ? 'textarea' : 'input')
-          if (!field.multiline) control.type = 'text'
+          const control = document.createElement(field.multiline ? 'textarea' : field.options ? 'select' : 'input')
+          if (!field.multiline && !field.options) control.type = 'text'
           control.dataset.collection = collection
           control.dataset.index = String(index)
           control.dataset.field = field.key
-          control.value = getItems(collection)[index][field.key] ?? ''
+          const value = getItems(collection)[index][field.key] ?? ''
+          if (field.options) {
+            const placeholder = document.createElement('option')
+            placeholder.value = ''
+            placeholder.textContent = field.key === 'level' ? 'Choisir un niveau' : 'Choisir une catégorie'
+            control.append(placeholder)
+            if (value && !field.options.includes(value)) {
+              const legacyOption = document.createElement('option')
+              legacyOption.value = value
+              legacyOption.textContent = `Ancien niveau conservé : ${value}`
+              legacyOption.disabled = true
+              control.append(legacyOption)
+            }
+            for (const optionValue of field.options) {
+              const option = document.createElement('option')
+              option.value = optionValue
+              option.textContent = optionValue
+              control.append(option)
+            }
+            control.value = value
+          } else {
+            control.value = value
+          }
+          if (collection === 'skills' && field.key === 'level') label.dataset.skillLevelLabel = ''
           label.append(control)
           parent.append(label)
         }
 
         function getItems(collection) {
           return collection === 'links' ? data.person.links : data[collection]
+        }
+
+        function contactFieldValue(field) {
+          if (field === 'linkedinName') return data.person.linkedin.name || data.person.name
+          if (field === 'linkedinUrl') return data.person.linkedin.url
+          return data.contactInfo[field]
         }
 
         function renderCollection(definition, root) {
@@ -491,6 +615,9 @@
           for (const field of editor.querySelectorAll('[data-person-field]')) {
             field.value = data.person[field.dataset.personField] ?? ''
           }
+          for (const field of editor.querySelectorAll('[data-contact-field]')) {
+            field.value = contactFieldValue(field.dataset.contactField) ?? ''
+          }
           const photo = data.person.photo
           const image = $('#photo-preview')
           if (photo && IMAGE_PATTERN.test(photo.dataUrl)) {
@@ -517,6 +644,15 @@
           }, $('#collection-links'))
           collectionsRoot.replaceChildren()
           for (const definition of collectionDefinitions) renderCollection(definition, collectionsRoot)
+          syncSkillLevelFields()
+        }
+
+        function syncSkillLevelFields() {
+          for (const card of collectionsRoot.querySelectorAll('[data-list="skills"] fieldset')) {
+            const category = card.querySelector('[data-field="category"]')?.value
+            const levelLabel = card.querySelector('[data-skill-level-label]')
+            if (levelLabel) levelLabel.hidden = category === SKILL_CATEGORIES[3]
+          }
         }
 
         function renderPreview() {
@@ -525,20 +661,62 @@
             : ''
           const heroClass = profilePhoto ? 'hero with-photo' : 'hero'
           const list = (items, renderItem) => items.map(renderItem).join('')
+          const icon = (type) => {
+            const paths = {
+              phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 2.8a2 2 0 0 1-.6 1.8L7.7 9.6a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 1.8-.6l2.8.5a2 2 0 0 1 1.7 2Z"/>',
+              email: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+              location: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+              linkedin: '<path d="M5.2 3.5a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2ZM3.5 9h3.4v11.5H3.5V9Zm5.6 0h3.3v1.6h.1c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.3 4.3 5.2v6.6h-3.5v-5.8c0-1.4 0-3.2-2-3.2s-2.3 1.5-2.3 3.1v5.9H9.1V9Z"/>',
+              link: '<path d="M10 13a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 2.9l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/>',
+            }
+            return `<svg aria-hidden="true" class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="#94703F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[type] || paths.link}</svg>`
+          }
+          const safeHref = (value) => /^(https?:\/\/|mailto:|tel:)/i.test(asText(value).trim()) ? asText(value).trim() : ''
+          const phoneHref = data.contactInfo.phone ? `tel:${data.contactInfo.phone.replace(/[^\d+]/g, '')}` : ''
+          const emailHref = data.contactInfo.email ? `mailto:${data.contactInfo.email}` : ''
+          const linkedinHref = safeHref(data.person.linkedin.url)
+          const linkedinLabel = data.person.linkedin.name || data.person.name
           const experienceHtml = list(data.experiences, (item) =>
-            `<article><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.period)}</span><p>${escapeHtml([item.organization, item.location].filter(Boolean).join(' · '))}</p></article>`)
+            `<article><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.period)}</span><p>${escapeHtml([item.organization, item.location].filter(Boolean).join(' · '))}</p>${item.description ? `<ul>${item.description.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul>` : ''}</article>`)
           const educationHtml = list(data.education, (item) =>
             `<article><strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.organization)}</p></article>`)
-          const skillsHtml = list(data.skills, (item) =>
-            `<li>${escapeHtml(item.name)} <span>— Niveau : ${escapeHtml(item.level || 'Non précisé')}</span></li>`)
+          const skillsHtml = data.skills.length
+            ? `<div class="skill-groups">${SKILL_CATEGORIES.map((category) => {
+                const skills = data.skills.filter((item) =>
+                  (SKILL_CATEGORIES.includes(item.category) ? item.category : inferSkillCategory(item.name)) === category)
+                if (!skills.length) return ''
+                if (category === 'Savoir-être') {
+                  return `<article class="skill-group"><h3>${escapeHtml(category)}</h3><ul class="skill-tags">${skills.map((item) => `<li>${escapeHtml(item.name)}</li>`).join('')}</ul></article>`
+                }
+                return `<article class="skill-group"><h3>${escapeHtml(category)}</h3><ul class="skill-list">${skills.map((item) => {
+                  const levelIndex = SKILL_LEVELS.indexOf(item.level)
+                  const filledSegments = levelIndex + 1
+                  const levelLabel = item.level || 'Niveau non renseigné'
+                  return `<li class="skill-card"><strong>${escapeHtml(item.name)}</strong><div class="skill-detail"><span>${escapeHtml(levelLabel)}</span><span class="skill-meter" role="img" aria-label="${escapeHtml(`${levelLabel} : ${filledSegments} sur 4`)}">${SKILL_LEVELS.map((_level, index) => `<span class="${index < filledSegments ? 'filled' : ''}"></span>`).join('')}</span></div></li>`
+                }).join('')}</ul></article>`
+              }).join('')}</div>`
+            : '<p class="empty">Aucune compétence renseignée.</p>'
           const languagesHtml = list(data.languages, (item) =>
             `<li>${escapeHtml(item.name)} <span>— ${escapeHtml(item.level)}</span></li>`)
           const projectsHtml = list(data.projects, (item) =>
             `<article><strong>${escapeHtml(item.name)}</strong><p>${escapeHtml(item.description)}</p></article>`)
-          const contactHtml = list(data.contact, (item) =>
-            `<li>${escapeHtml(item.label)}${item.href ? ` — ${escapeHtml(item.href)}` : ''}</li>`)
-          const linksHtml = list(data.person.links, (item) =>
-            `<li>${escapeHtml(item.label)}${item.href ? ` — ${escapeHtml(item.href)}` : ''}</li>`)
+          const contactHtml = [
+            data.contactInfo.phone ? `<li>${icon('phone')}<a href="${escapeHtml(phoneHref)}">${escapeHtml(data.contactInfo.phone)}</a></li>` : '',
+            data.contactInfo.email ? `<li>${icon('email')}<a href="${escapeHtml(emailHref)}">${escapeHtml(data.contactInfo.email)}</a></li>` : '',
+            linkedinHref ? `<li>${icon('linkedin')}<a href="${escapeHtml(linkedinHref)}" target="_blank" rel="noreferrer">${escapeHtml(linkedinLabel)}</a></li>` : '',
+            data.contactInfo.location ? `<li>${icon('location')}<span>${escapeHtml(data.contactInfo.location)}</span></li>` : '',
+            ...data.contact.map((item) => {
+              const href = safeHref(item.href)
+              return `<li>${icon(legacyContactType(item) || 'link')}${href ? `<a href="${escapeHtml(href)}">${escapeHtml(item.label)}</a>` : `<span>${escapeHtml(item.label)}</span>`}</li>`
+            }),
+          ].filter(Boolean).join('')
+          const linksHtml = [
+            ...(linkedinHref ? [`<li>${icon('linkedin')}<a href="${escapeHtml(linkedinHref)}" target="_blank" rel="noreferrer">${escapeHtml(linkedinLabel)}</a></li>`] : []),
+            ...data.person.links.map((item) => {
+              const href = safeHref(item.href)
+              return `<li>${icon('link')}${href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noreferrer">${escapeHtml(item.label)}</a>` : escapeHtml(item.label)}</li>`
+            }),
+          ].join('')
           const markup = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src * data:"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
             @font-face{font-family:"Inter Variable";font-style:normal;font-weight:100 900;font-display:swap;src:url("/fonts/inter-latin-wght-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
             @font-face{font-family:"Inter Variable";font-style:normal;font-weight:100 900;font-display:swap;src:url("/fonts/inter-latin-ext-wght-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -552,15 +730,22 @@
             h1{margin:.2rem 0;color:#14263D;font-size:2rem}h2{margin:1.4rem 0 .6rem;color:#14263D;font-size:1.2rem}
             p{margin:.3rem 0;color:#475569}section{padding:.35rem 0 1rem;border-bottom:1px solid #e2e8f0}
             article{padding:.45rem 0}article span,li span{color:#475569}header>p{margin-top:.7rem}
-            ul{margin:.2rem 0;padding-left:1.25rem} .empty{color:#64748b;font-style:italic}
-          </style></head><body><main><header><div class="${heroClass}"><div class="copy"><h1>${escapeHtml(data.person.name)}</h1><p>${escapeHtml(data.person.title)}</p><p>${escapeHtml(data.person.summary)}</p></div>${profilePhoto}</div>${linksHtml ? `<ul>${linksHtml}</ul>` : ''}</header>
+            .skill-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.9rem}
+            .skill-group{min-width:0;border-left:2px solid #94703F;padding-left:.75rem}.skill-group h3{margin:.1rem 0 .55rem;color:#14263D;font-size:.9rem}
+            .skill-list,.skill-tags{margin:0;padding:0;list-style:none}.skill-list{display:grid;gap:.45rem}
+            .skill-card{padding:.55rem .65rem;border:1px solid #e2e8f0;border-radius:.55rem;background:white}.skill-card strong{color:#14263D}
+            .skill-detail{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.35rem;font-size:.75rem}
+            .skill-meter{display:grid;grid-template-columns:repeat(4,1fr);gap:.2rem;width:4.5rem;flex:none}.skill-meter span{height:.3rem;border-radius:999px;background:#e2e8f0}.skill-meter span.filled{background:#94703F}
+            .skill-tags{display:flex;flex-wrap:wrap;gap:.4rem}.skill-tags li{padding:.3rem .6rem;border:1px solid #94703F;border-radius:999px;background:#F8F7F4;color:#14263D;font-size:.85rem}
+            ul{margin:.2rem 0;padding-left:1.25rem} .empty{color:#64748b;font-style:italic}.contact-icon{width:1rem;height:1rem;flex:none}#contact ul{list-style:none;padding:0;display:grid;gap:.45rem}#contact li{display:flex;align-items:center;gap:.55rem}#profile-links{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.8rem}#profile-links li{display:flex;align-items:center;gap:.45rem}a{color:#14263D;text-underline-offset:.18em}
+          </style></head><body><main><header><div class="${heroClass}"><div class="copy"><h1>${escapeHtml(data.person.name)}</h1><p>${escapeHtml(data.person.title)}</p><p>${escapeHtml(data.person.summary)}</p></div>${profilePhoto}</div>${linksHtml ? `<ul id="profile-links">${linksHtml}</ul>` : ''}</header>
             <section><h2>Profil</h2><p>${escapeHtml(data.person.summary)}</p></section>
             <section><h2>Expériences</h2>${experienceHtml || '<p class="empty">Aucune expérience renseignée.</p>'}</section>
             <section><h2>Formation</h2>${educationHtml || '<p class="empty">Aucune formation renseignée.</p>'}</section>
-            <section><h2>Compétences</h2><ul>${skillsHtml || '<li class="empty">Aucune compétence renseignée.</li>'}</ul></section>
+            <section><h2>Compétences</h2>${skillsHtml}</section>
             <section><h2>Langues</h2><ul>${languagesHtml || '<li class="empty">Aucune langue renseignée.</li>'}</ul></section>
             <section><h2>Projets</h2>${projectsHtml || '<p class="empty">Aucun projet renseigné.</p>'}</section>
-            <section><h2>Contact</h2><ul>${contactHtml || '<li class="empty">Aucune coordonnée renseignée.</li>'}</ul></section>
+            <section id="contact"><h2>Contact</h2><ul>${contactHtml || '<li class="empty">Aucune coordonnée renseignée.</li>'}</ul></section>
           </main></body></html>`
           $('#preview').srcdoc = markup
         }
@@ -646,11 +831,17 @@
           const target = event.target
           if (target.matches('[data-person-field]')) {
             data.person[target.dataset.personField] = target.value
+          } else if (target.matches('[data-contact-field]')) {
+            const field = target.dataset.contactField
+            if (field === 'linkedinName') data.person.linkedin.name = target.value
+            else if (field === 'linkedinUrl') data.person.linkedin.url = target.value
+            else data.contactInfo[field] = target.value
           } else if (target.matches('[data-field]')) {
             const collection = target.dataset.collection
             const field = target.dataset.field
             getItems(collection)[Number(target.dataset.index)][field] =
               collection === 'skills' && field === 'level' && !target.value.trim() ? null : target.value
+            if (collection === 'skills' && field === 'category') syncSkillLevelFields()
           } else if (target.id === 'photo-alt') {
             data.person.photo = data.person.photo || { dataUrl: '', alt: '' }
             data.person.photo.alt = target.value

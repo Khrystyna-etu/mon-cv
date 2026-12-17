@@ -28,6 +28,13 @@ if (!app || !dataElement) {
 
 const cv = JSON.parse(dataElement.textContent)
 const { ui, person } = cv
+const skillCategories = [
+  'Management et gestion de projet',
+  'Marketing et communication',
+  'Outils numériques',
+  'Savoir-être',
+]
+const skillLevels = ['Notions', 'Intermédiaire', 'Avancé', 'Expert']
 
 const escapeHtml = (value) =>
   String(value ?? '').replace(/[&<>"']/g, (character) => {
@@ -68,11 +75,17 @@ const iconForContact = (item) => {
   const label = String(item.label ?? '').toLocaleLowerCase('fr')
   const href = String(item.href ?? '').trim().toLowerCase()
 
+  if (item.type === 'linkedin' || /linkedin\.com/i.test(href)) return 'linkedin'
+  if (item.type === 'email') return 'mail'
+  if (item.type === 'phone') return 'phone'
+  if (item.type === 'location') return 'map-pin'
   if (href.startsWith('mailto:') || /\b(e-?mail|courriel)\b/.test(label)) return 'mail'
   if (href.startsWith('tel:') || /\b(téléphone|telephone|phone|mobile)\b/.test(label)) return 'phone'
   if (/\b(adresse|localisation|location)\b/.test(label)) return 'map-pin'
   return 'link'
 }
+
+const linkedinIcon = '<svg aria-hidden="true" class="size-4 shrink-0 text-gold" viewBox="0 0 24 24" fill="currentColor"><path d="M5.2 3.5a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2ZM3.5 9h3.4v11.5H3.5V9Zm5.6 0h3.3v1.6h.1c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.3 4.3 5.2v6.6h-3.5v-5.8c0-1.4 0-3.2-2-3.2s-2.3 1.5-2.3 3.1v5.9H9.1V9Z"/></svg>'
 
 const sectionLink = ({ id, label }) =>
   `<a class="shrink-0 rounded-full px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-ivory hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" href="#${escapeHtml(id)}">${escapeHtml(label)}</a>`
@@ -89,7 +102,9 @@ const section = (id, heading, content) => `
 
 const experienceItems = cv.experiences
   .map(
-    (item) => `
+    (item) => {
+      const missions = String(item.description ?? '').split(/\r?\n/).map((mission) => mission.trim()).filter(Boolean)
+      return `
       <li class="group relative rounded-r-lg border-l border-gold pb-7 pl-6 pr-3 transition duration-200 hover:bg-white hover:shadow-sm last:pb-0">
         <span class="absolute -left-1.5 top-2 size-3 rounded-full border-2 border-gold bg-white transition-colors group-hover:bg-gold" aria-hidden="true"></span>
         <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
@@ -97,8 +112,10 @@ const experienceItems = cv.experiences
           ${item.period ? `<p class="w-fit rounded-full bg-ivory px-2.5 py-1 text-xs font-semibold text-gold">${escapeHtml(item.period)}</p>` : ''}
         </div>
         <p class="mt-1 text-sm text-slate-700"><span class="font-semibold text-navy">${escapeHtml(item.organization)}</span>${item.location ? ` <span class="font-medium text-slate-600">· ${escapeHtml(item.location)}</span>` : ''}</p>
+        ${missions.length ? `<ul class="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-600">${missions.map((mission) => `<li>${escapeHtml(mission)}</li>`).join('')}</ul>` : ''}
       </li>
-    `,
+    `
+    },
   )
   .join('')
 
@@ -114,16 +131,47 @@ const educationItems = cv.education
   )
   .join('')
 
-const skillItems = cv.skills
-  .map(
-    (item) => `
-      <li class="flex flex-col justify-between gap-1 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:gap-4">
-        <span class="font-medium text-navy">${escapeHtml(item.name)}</span>
-        <span class="text-sm text-slate-600">${escapeHtml(ui.skillsLevel)} : ${escapeHtml(item.level || ui.unspecifiedLevel)}</span>
-      </li>
-    `,
-  )
-  .join('')
+const inferSkillCategory = (name) => {
+  const normalized = String(name ?? '').toLocaleLowerCase('fr')
+  if (/travail en équipe|esprit d'équipe|collaboration|autonomie|rigueur|adaptabilité/.test(normalized)) return skillCategories[3]
+  if (/analyse de données|outils? numériques?|excel|informatique|tableur/.test(normalized)) return skillCategories[2]
+  if (/marketing|communication|réseaux sociaux/.test(normalized)) return skillCategories[1]
+  return skillCategories[0]
+}
+
+const skillItems = skillCategories.map((category) => {
+  const skills = cv.skills.filter((item) => (skillCategories.includes(item.category) ? item.category : inferSkillCategory(item.name)) === category)
+  if (!skills.length) return ''
+
+  const isSoftSkills = category === 'Savoir-être'
+  const content = isSoftSkills
+    ? `<ul class="flex flex-wrap gap-2">${skills.map((item) => `<li class="rounded-full border border-gold/60 bg-ivory px-3 py-1.5 text-sm font-medium text-navy">${escapeHtml(item.name)}</li>`).join('')}</ul>`
+    : `<ul class="grid gap-2">${skills.map((item) => {
+        const levelIndex = skillLevels.indexOf(item.level)
+        const filledSegments = levelIndex + 1
+        const levelLabel = item.level || 'Niveau non renseigné'
+        return `
+          <li class="rounded-lg border border-slate-200 bg-white p-3">
+            <p class="font-medium text-navy">${escapeHtml(item.name)}</p>
+            <div class="mt-2 flex items-center justify-between gap-3">
+              <span class="text-xs text-slate-600">${escapeHtml(levelLabel)}</span>
+              <span class="grid w-20 shrink-0 grid-cols-4 gap-1" role="img" aria-label="${escapeHtml(`${levelLabel} : ${filledSegments} sur 4`)}">
+                ${skillLevels.map((_level, index) => `<span class="h-1.5 rounded-full ${index < filledSegments ? 'bg-gold' : 'bg-slate-200'}"></span>`).join('')}
+              </span>
+            </div>
+          </li>`
+      }).join('')}</ul>`
+
+  return `
+    <article class="skill-category min-w-0 border-l-2 border-gold pl-3">
+      <h3 class="mb-2 text-sm font-semibold text-navy">${escapeHtml(category)}</h3>
+      ${content}
+    </article>`
+}).join('')
+
+const skillsContent = skillItems
+  ? `<div class="grid gap-4 sm:grid-cols-2 print:grid-cols-2">${skillItems}</div>`
+  : `<p class="text-slate-600">${escapeHtml(ui.unspecifiedLevel)}</p>`
 
 const languageItems = cv.languages
   .map(
@@ -149,11 +197,22 @@ const projectItems = cv.projects.length
       .join('')}</ul>`
   : `<p class="text-slate-600">${escapeHtml(ui.emptyProjects)}</p>`
 
-const contactItems = cv.contact.length
-  ? `<ul class="flex flex-wrap gap-3">${cv.contact
+const contactInfo = cv.contactInfo ?? {}
+const linkedin = person.linkedin ?? {}
+const linkedinHref = safeHref(linkedin.url)
+const typedContacts = [
+  contactInfo.phone ? { type: 'phone', label: contactInfo.phone, href: `tel:${String(contactInfo.phone).replace(/[^\d+]/g, '')}` } : null,
+  contactInfo.email ? { type: 'email', label: contactInfo.email, href: `mailto:${contactInfo.email}` } : null,
+  linkedinHref ? { type: 'linkedin', label: linkedin.name || person.name, href: linkedinHref } : null,
+  contactInfo.location ? { type: 'location', label: contactInfo.location, href: '' } : null,
+].filter(Boolean)
+const allContacts = [...typedContacts, ...cv.contact]
+const contactItems = allContacts.length
+  ? `<ul class="flex flex-wrap gap-3">${allContacts
       .map((item) => {
         const href = safeHref(item.href)
-        const icon = `<i data-lucide="${iconForContact(item)}" class="size-4 shrink-0 text-gold" aria-hidden="true"></i>`
+        const iconName = iconForContact(item)
+        const icon = iconName === 'linkedin' ? linkedinIcon : `<i data-lucide="${iconName}" class="size-4 shrink-0 text-gold" aria-hidden="true"></i>`
         return href
           ? `<li><a class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 font-medium text-navy underline decoration-gold underline-offset-4 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" href="${escapeHtml(href)}">${icon}${escapeHtml(item.label)}</a></li>`
           : `<li><span class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 font-medium text-slate-800">${icon}${escapeHtml(item.label)}</span></li>`
@@ -161,14 +220,20 @@ const contactItems = cv.contact.length
       .join('')}</ul>`
   : `<p class="text-slate-600">${escapeHtml(ui.emptyContact)}</p>`
 
-const personalLinks = person.links.length
-  ? person.links.map((link) => {
+const personalLinks = [
+  ...(linkedinHref ? [{
+    label: linkedin.name || person.name,
+    href: linkedinHref,
+    icon: linkedinIcon,
+    linkedin: true,
+  }] : []),
+  ...person.links.map((link) => ({ ...link, icon: '', linkedin: false })),
+].map((link) => {
       const href = safeHref(link.href)
       return href
-        ? `<a class="font-medium text-navy underline decoration-gold underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" href="${escapeHtml(href)}" target="_blank" rel="noreferrer">${escapeHtml(link.label)}</a>`
+        ? `<a class="inline-flex items-center gap-2 font-medium text-navy underline decoration-gold underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold" href="${escapeHtml(href)}" target="_blank" rel="noreferrer">${link.icon}${escapeHtml(link.label)}</a>`
         : `<span class="text-slate-700">${escapeHtml(link.label)}</span>`
     }).join('')
-  : ''
 
 app.innerHTML = `
   <a class="sr-only fixed left-4 top-4 z-50 rounded-lg bg-white px-4 py-3 font-semibold text-navy shadow-lg focus:not-sr-only focus:outline-2 focus:outline-offset-2 focus:outline-gold" href="#contenu">${escapeHtml(ui.skipLink)}</a>
@@ -207,7 +272,7 @@ app.innerHTML = `
     ${section('profil', ui.profileHeading, `<p class="max-w-3xl text-lg leading-relaxed text-slate-700">${escapeHtml(person.summary)}</p>`)}
     ${section('experiences', ui.experienceHeading, `<ol class="max-w-3xl">${experienceItems}</ol>`)}
     ${section('formation', ui.educationHeading, `<ol class="max-w-3xl">${educationItems}</ol>`)}
-    ${section('competences', ui.skillsHeading, `<ul class="grid gap-3 sm:grid-cols-2">${skillItems}</ul>`)}
+    ${section('competences', ui.skillsHeading, skillsContent)}
     ${section('langues', ui.languagesHeading, `<ul class="grid gap-3 sm:grid-cols-2">${languageItems}</ul>`)}
     ${section('projets', ui.projectsHeading, projectItems)}
     ${section('contact', ui.contactHeading, contactItems)}

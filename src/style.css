@@ -15,11 +15,16 @@ body {
 @media print {
   @page {
     size: A4;
-    margin: 10mm;
+    margin: 8mm;
   }
 
   html,
-  body {
+  body,
+  #app,
+  main,
+  #contenu {
+    min-height: 0 !important;
+    height: auto !important;
     background: #fff !important;
     color: #0f172a !important;
   }
@@ -30,17 +35,19 @@ body {
   }
 
   #contenu {
-    font-size: 10pt;
-    line-height: 1.25;
+    font-size: 9pt !important;
+    line-height: 1.18 !important;
   }
 
   #contenu > header {
-    padding-block: 0 3mm !important;
+    margin: 0 !important;
+    padding-block: 0 2mm !important;
   }
 
   #contenu > header h1 {
-    font-size: 22pt !important;
-    line-height: 1.1 !important;
+    margin: 0 !important;
+    font-size: 18pt !important;
+    line-height: 1.05 !important;
   }
 
   #contenu > header .cv-hero-summary {
@@ -48,71 +55,109 @@ body {
   }
 
   #contenu > header > div.grid {
-    grid-template-columns: minmax(0, 1fr) 28mm !important;
-    gap: 4mm !important;
+    grid-template-columns: minmax(0, 1fr) 24mm !important;
+    gap: 3mm !important;
   }
 
   #contenu > header > div:last-child {
-    margin-top: 0 !important;
+    margin-top: 1mm !important;
+    gap: 2mm 4mm !important;
+    font-size: 8.5pt !important;
   }
 
   .cv-header-photo {
-    width: 28mm !important;
-    height: 28mm !important;
+    width: 24mm !important;
+    height: 24mm !important;
   }
 
   #contenu .cv-section {
-    padding-block: 2mm !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding-block: 1.5mm !important;
+    break-before: auto !important;
+    break-after: auto !important;
+    break-inside: auto !important;
+    page-break-before: auto !important;
+    page-break-after: auto !important;
+    page-break-inside: auto !important;
   }
 
   #contenu .cv-section h2 {
-    gap: 2mm !important;
-    margin-bottom: 2mm !important;
-    font-size: 13pt !important;
-    line-height: 1.15 !important;
+    gap: 1.5mm !important;
+    margin: 0 0 1.5mm !important;
+    font-size: 11pt !important;
+    line-height: 1.1 !important;
+    break-after: avoid-page;
+    page-break-after: avoid;
   }
 
   #contenu .cv-section h2 svg.lucide {
-    width: 4mm !important;
-    height: 4mm !important;
+    width: 3.5mm !important;
+    height: 3.5mm !important;
   }
 
   #contenu p,
   #contenu li {
-    font-size: 9.5pt !important;
-    line-height: 1.25 !important;
+    font-size: 9pt !important;
+    line-height: 1.18 !important;
+    orphans: 2;
+    widows: 2;
   }
 
   #contenu h3 {
-    font-size: 10pt !important;
-    line-height: 1.2 !important;
+    font-size: 9.5pt !important;
+    line-height: 1.15 !important;
   }
 
   #contenu .cv-section p {
-    margin-block: 1mm !important;
+    margin-block: .6mm !important;
   }
 
-  #formation ul,
-  #competences ul,
-  #langues ul,
-  #projets ul,
-  #contact ul {
-    gap: 2mm !important;
+  #contenu .cv-section > ul,
+  #contenu .cv-section > ol,
+  #competences .skill-category > ul {
+    margin-block: 0 !important;
+    gap: 1.5mm !important;
   }
 
-  #experiences li {
-    padding-bottom: 2mm !important;
-    padding-left: 5mm !important;
+  #experiences > ol > li {
+    padding: 0 1.5mm 1.5mm 4.5mm !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
-  #experiences li,
-  #formation li {
+  #experiences > ol > li > ul {
+    margin: 1mm 0 0 !important;
+    padding-left: 4mm !important;
+  }
+
+  #experiences > ol > li > ul > li {
+    margin-top: .5mm !important;
+    padding: 0 !important;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  #formation > ol > li,
+  #competences .skill-category > ul > li,
+  #langues > ul > li,
+  #projets > ul > li,
+  #contact li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  #experiences > ol > li,
+  #formation > ol > li,
+  #competences .skill-category > ul > li,
+  #langues > ul > li,
+  #projets > ul > li {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
   #formation li {
-    padding: 2mm 3mm !important;
+    padding: 1.5mm 2mm !important;
     border-radius: 2mm !important;
     box-shadow: none !important;
   }
@@ -120,17 +165,51 @@ body {
   #competences li,
   #langues li,
   #projets li {
-    padding: 2mm 3mm !important;
+    padding: 1.5mm 2mm !important;
     border-radius: 2mm !important;
     box-shadow: none !important;
   }
 
+  #competences .skill-category {
+    min-height: 0 !important;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  #competences .skill-category h3 {
+    margin-bottom: 1mm !important;
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+
+  #competences .skill-category li.rounded-full {
+    border-radius: 999px !important;
+    padding: .5mm 1.5mm !important;
+  }
+
+  #competences .skill-category li,
+  #competences .skill-category span {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #langues > ul,
+  #contact > ul {
+    gap: 1.5mm !important;
+  }
+
+  #projets > ul > li {
+    padding: 1.5mm 2mm !important;
+  }
+
   #contenu footer {
-    padding-top: 3mm !important;
+    padding-top: 1.5mm !important;
   }
 
   .cv-hero-reveal,
-  .cv-section {
+  .cv-section,
+  .cv-section * {
+    animation: none !important;
     opacity: 1 !important;
     visibility: visible !important;
     transform: none !important;
@@ -142,20 +221,25 @@ body {
     print-color-adjust: exact;
   }
 
-  svg.lucide {
+  svg.lucide,
+  #contenu .cv-section h2 svg.lucide {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
-    width: 4mm;
-    height: 4mm;
+  }
+
+  #contenu {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  section,
+  li {
+    break-inside: auto;
+    page-break-inside: auto;
   }
 
   nav,
   button {
     display: none !important;
-  }
-
-  section,
-  li {
-    break-inside: avoid;
   }
 }
